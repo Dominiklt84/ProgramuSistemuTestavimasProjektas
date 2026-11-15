@@ -1,1 +1,9 @@
-C:\Users\SAIMON\IdeaProjects\SaitynoPaslaugosGalutinisProjektas-main\backend\src\test\java\lt\viko\eif\dalencinovic\lstarkus\tsaviscevas\KinoFilmai\KinoFilmaiApplicationTests.java
+/Users/dalecinovic/Documents/GitHub/ProgramuSistemuTestavimasProjektas/backend/src/test/java/MovieStepDefs.java
+/Users/dalecinovic/Documents/GitHub/ProgramuSistemuTestavimasProjektas/backend/src/test/java/lt/viko/eif/dalencinovic/lstarkus/tsaviscevas/KinoFilmai/KinoFilmaiApplicationTests.java
+/Users/dalecinovic/Documents/GitHub/ProgramuSistemuTestavimasProjektas/backend/src/test/java/lt/viko/eif/dalencinovic/lstarkus/tsaviscevas/KinoFilmai/config/RestClientConfigTest.java
+/Users/dalecinovic/Documents/GitHub/ProgramuSistemuTestavimasProjektas/backend/src/test/java/lt/viko/eif/dalencinovic/lstarkus/tsaviscevas/KinoFilmai/controller/MovieControllerTest.java
+/Users/dalecinovic/Documents/GitHub/ProgramuSistemuTestavimasProjektas/backend/src/test/java/lt/viko/eif/dalencinovic/lstarkus/tsaviscevas/KinoFilmai/dto/OmdbMovieResponseTest.java
+/Users/dalecinovic/Documents/GitHub/ProgramuSistemuTestavimasProjektas/backend/src/test/java/lt/viko/eif/dalencinovic/lstarkus/tsaviscevas/KinoFilmai/factory/OmdbMovieFactoryTest.java
+/Users/dalecinovic/Documents/GitHub/ProgramuSistemuTestavimasProjektas/backend/src/test/java/lt/viko/eif/dalencinovic/lstarkus/tsaviscevas/KinoFilmai/model/ModelTest.java
+/Users/dalecinovic/Documents/GitHub/ProgramuSistemuTestavimasProjektas/backend/src/test/java/lt/viko/eif/dalencinovic/lstarkus/tsaviscevas/KinoFilmai/service/MovieServiceTest.java
+/Users/dalecinovic/Documents/GitHub/ProgramuSistemuTestavimasProjektas/backend/src/test/java/lt/viko/eif/dalencinovic/lstarkus/tsaviscevas/KinoFilmai/service/MovieViewServiceTest.java

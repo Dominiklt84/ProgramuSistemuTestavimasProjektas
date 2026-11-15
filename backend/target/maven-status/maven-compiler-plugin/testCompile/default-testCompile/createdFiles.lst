@@ -1,1 +1,9 @@
-lt\viko\eif\dalencinovic\lstarkus\tsaviscevas\KinoFilmai\KinoFilmaiApplicationTests.class
+lt/viko/eif/dalencinovic/lstarkus/tsaviscevas/KinoFilmai/service/MovieServiceTest.class
+lt/viko/eif/dalencinovic/lstarkus/tsaviscevas/KinoFilmai/factory/OmdbMovieFactoryTest.class
+lt/viko/eif/dalencinovic/lstarkus/tsaviscevas/KinoFilmai/model/ModelTest.class
+lt/viko/eif/dalencinovic/lstarkus/tsaviscevas/KinoFilmai/controller/MovieControllerTest.class
+lt/viko/eif/dalencinovic/lstarkus/tsaviscevas/KinoFilmai/service/MovieViewServiceTest.class
+lt/viko/eif/dalencinovic/lstarkus/tsaviscevas/KinoFilmai/config/RestClientConfigTest.class
+lt/viko/eif/dalencinovic/lstarkus/tsaviscevas/KinoFilmai/dto/OmdbMovieResponseTest.class
+lt/viko/eif/dalencinovic/lstarkus/tsaviscevas/KinoFilmai/KinoFilmaiApplicationTests.class
+MovieStepDefs.class
