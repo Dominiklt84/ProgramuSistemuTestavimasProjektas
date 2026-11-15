@@ -1,9 +1,9 @@
 -------------------------------------------------------------------------------
 Test set: lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.KinoFilmaiApplicationTests
 -------------------------------------------------------------------------------
-Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 1.964 s <<< FAILURE! -- in lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.KinoFilmaiApplicationTests
+Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 1.997 s <<< FAILURE! -- in lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.KinoFilmaiApplicationTests
 lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.KinoFilmaiApplicationTests.contextLoads -- Time elapsed: 0.002 s <<< ERROR!
-java.lang.IllegalStateException: Failed to load ApplicationContext for [WebMergedContextConfiguration@19315d74 testClass = lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.KinoFilmaiApplicationTests, locations = [], classes = [lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.KinoFilmaiApplication], contextInitializerClasses = [], activeProfiles = [], propertySourceDescriptors = [], propertySourceProperties = ["org.springframework.boot.test.context.SpringBootTestContextBootstrapper=true"], contextCustomizers = [org.springframework.boot.web.server.context.SpringBootTestRandomPortContextCustomizer@3a13f663, org.springframework.boot.test.context.PropertyMappingContextCustomizer@0, org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@4e357792, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@64540344, org.springframework.boot.test.autoconfigure.OnFailureConditionReportContextCustomizerFactory$OnFailureConditionReportContextCustomizer@579dde54, org.springframework.test.context.support.DynamicPropertiesContextCustomizer@0, org.springframework.boot.webmvc.test.autoconfigure.WebDriverContextCustomizer@32298473, org.springframework.boot.test.context.SpringBootTestAnnotation@bda6fc6c], resourceBasePath = "src/main/webapp", contextLoader = org.springframework.boot.test.context.SpringBootContextLoader, parent = null]
+java.lang.IllegalStateException: Failed to load ApplicationContext for [WebMergedContextConfiguration@5b7c79da testClass = lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.KinoFilmaiApplicationTests, locations = [], classes = [lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.KinoFilmaiApplication], contextInitializerClasses = [], activeProfiles = [], propertySourceDescriptors = [], propertySourceProperties = ["org.springframework.boot.test.context.SpringBootTestContextBootstrapper=true"], contextCustomizers = [org.springframework.boot.web.server.context.SpringBootTestRandomPortContextCustomizer@7381d6f0, org.springframework.boot.test.context.PropertyMappingContextCustomizer@0, org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5ac646b3, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@6b899971, org.springframework.boot.test.autoconfigure.OnFailureConditionReportContextCustomizerFactory$OnFailureConditionReportContextCustomizer@205f52ea, org.springframework.test.context.support.DynamicPropertiesContextCustomizer@0, org.springframework.boot.webmvc.test.autoconfigure.WebDriverContextCustomizer@2ba9f743, org.springframework.boot.test.context.SpringBootTestAnnotation@bda6fc6c], resourceBasePath = "src/main/webapp", contextLoader = org.springframework.boot.test.context.SpringBootContextLoader, parent = null]
 	at org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate.lambda$loadContext$0(DefaultCacheAwareContextLoaderDelegate.java:195)
 	at org.springframework.test.context.cache.DefaultContextCache.put(DefaultContextCache.java:214)
 	at org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate.loadContext(DefaultCacheAwareContextLoaderDelegate.java:160)
@@ -107,12 +107,12 @@ The last packet sent successfully to the server was 0 milliseconds ago. The driv
 	at com.mysql.cj.jdbc.ConnectionImpl.connectOneTryOnly(ConnectionImpl.java:964)
 	at com.mysql.cj.jdbc.ConnectionImpl.createNewIO(ConnectionImpl.java:828)
 	... 61 more
-Caused by: java.net.ConnectException: Connection refused
+Caused by: java.net.ConnectException: Connection refused (connect failed)
 	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
 	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:639)
 	at java.base/sun.nio.ch.NioSocketImpl.timedFinishConnect(NioSocketImpl.java:550)
 	at java.base/sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:594)
-	at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:284)
+	at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:307)
 	at java.base/java.net.Socket.connect(Socket.java:659)
 	at com.mysql.cj.protocol.StandardSocketFactory.connect(StandardSocketFactory.java:144)
 	at com.mysql.cj.protocol.a.NativeSocketConnection.connect(NativeSocketConnection.java:53)
