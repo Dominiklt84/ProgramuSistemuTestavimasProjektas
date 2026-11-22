@@ -84,6 +84,6 @@ class OmdbServiceTest {
                 .andRespond(withResourceNotFound());
 
         assertThrows(HttpClientErrorException.NotFound.class,
-                () -> omdbService.searchMovieByTitle("Matro"));
+                () -> omdbService.searchMovieByTitle("Matrix"));
     }
 }
