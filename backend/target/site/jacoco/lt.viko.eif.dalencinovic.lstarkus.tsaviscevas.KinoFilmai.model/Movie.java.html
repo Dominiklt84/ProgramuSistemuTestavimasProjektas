@@ -1,0 +1,367 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Movie.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.model</a> &gt; <span class="el_source">Movie.java</span></div><h1>Movie.java</h1><pre class="source lang-java linenums">package lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.model;
+
+import jakarta.persistence.*;
+
+import java.util.List;
+
+/**
+ * Entity, aprašantis filmą ir jo pagrindines savybes.
+ */
+@Entity
+@Table(name = &quot;movie&quot;)
+@AttributeOverride(
+        name = &quot;id&quot;,
+        column = @Column(name = &quot;movie_id&quot;)
+)
+public class Movie extends BaseEntity {
+
+    @ManyToOne
+    @JoinColumn(name = &quot;rated_id&quot;)
+    private Rated rated;
+
+    @Column(nullable = false)
+    private String title;
+
+    @Column(name = &quot;movie_year&quot;)
+    private String year;
+
+    private String released;
+
+    private String runtime;
+
+    @Column(length = 2000)
+    private String plot;
+
+    private String awards;
+
+    private String poster;
+
+    @OneToMany(mappedBy = &quot;movie&quot;, cascade = CascadeType.ALL)
+    private List&lt;Rating&gt; ratings;
+
+    @OneToMany(mappedBy = &quot;movie&quot;, cascade = CascadeType.ALL, orphanRemoval = true)
+    private List&lt;MovieView&gt; movieViews;
+
+
+    @ManyToMany
+    @JoinTable(
+            name = &quot;movie_actors&quot;,
+            joinColumns = @JoinColumn(name = &quot;movie_id&quot;),
+            inverseJoinColumns = @JoinColumn(name = &quot;actor_id&quot;)
+    )
+    private List&lt;Actor&gt; actors;
+
+    @ManyToMany
+    @JoinTable(
+            name = &quot;movie_directors&quot;,
+            joinColumns = @JoinColumn(name = &quot;movie_id&quot;),
+            inverseJoinColumns = @JoinColumn(name = &quot;director_id&quot;)
+    )
+    private List&lt;Director&gt; directors;
+
+    @ManyToMany
+    @JoinTable(
+            name = &quot;movie_writers&quot;,
+            joinColumns = @JoinColumn(name = &quot;movie_id&quot;),
+            inverseJoinColumns = @JoinColumn(name = &quot;writer_id&quot;)
+    )
+    private List&lt;Writer&gt; writers;
+
+    @ManyToMany
+    @JoinTable(
+            name = &quot;movie_genres&quot;,
+            joinColumns = @JoinColumn(name = &quot;movie_id&quot;),
+            inverseJoinColumns = @JoinColumn(name = &quot;genre_id&quot;)
+    )
+    private List&lt;Genre&gt; genres;
+
+    @ManyToMany
+    @JoinTable(
+            name = &quot;movie_languages&quot;,
+            joinColumns = @JoinColumn(name = &quot;movie_id&quot;),
+            inverseJoinColumns = @JoinColumn(name = &quot;language_id&quot;)
+    )
+    private List&lt;Language&gt; languages;
+
+    @ManyToMany
+    @JoinTable(
+            name = &quot;movie_countries&quot;,
+            joinColumns = @JoinColumn(name = &quot;movie_id&quot;),
+            inverseJoinColumns = @JoinColumn(name = &quot;country_id&quot;)
+    )
+    private List&lt;Country&gt; countries;
+
+<span class="fc" id="L94">    public Movie() {</span>
+<span class="fc" id="L95">    }</span>
+
+    /**
+     * Grąžina filmo amžiaus cenzą.
+     *
+     * @return filmo amžiaus cenzas
+     */
+    public Rated getRated() {
+<span class="fc" id="L103">        return rated;</span>
+    }
+
+    /**
+     * Nustato filmo amžiaus cenzą.
+     *
+     * @param rated filmo amžiaus cenzas
+     */
+    public void setRated(Rated rated) {
+<span class="fc" id="L112">        this.rated = rated;</span>
+<span class="fc" id="L113">    }</span>
+
+    /**
+     * Grąžina filmo pavadinimą.
+     *
+     * @return filmo pavadinimas
+     */
+    public String getTitle() {
+<span class="fc" id="L121">        return title;</span>
+    }
+
+    /**
+     * Grąžina filmo išleidimo metus.
+     *
+     * @return filmo išleidimo metai
+     */
+    public String getYear() {
+<span class="fc" id="L130">        return year;</span>
+    }
+
+    /**
+     * Grąžina filmo išleidimo datą.
+     *
+     * @return filmo išleidimo data
+     */
+    public String getReleased() {
+<span class="fc" id="L139">        return released;</span>
+    }
+
+    /**
+     * Grąžina filmo trukmę.
+     *
+     * @return filmo trukmė
+     */
+    public String getRuntime() {
+<span class="fc" id="L148">        return runtime;</span>
+    }
+
+    /**
+     * Grąžina filmo siužetą.
+     *
+     * @return filmo siužetas
+     */
+    public String getPlot() {
+<span class="fc" id="L157">        return plot;</span>
+    }
+
+    /**
+     * Grąžina filmo apdovanojimus.
+     *
+     * @return filmo apdovanojimai
+     */
+    public String getAwards() {
+<span class="fc" id="L166">        return awards;</span>
+    }
+
+    /**
+     * Grąžina filmo plakato nuorodą.
+     *
+     * @return plakato nuoroda
+     */
+    public String getPoster() {
+<span class="fc" id="L175">        return poster;</span>
+    }
+
+    /**
+     * Grąžina filmo įvertinimų sąrašą.
+     *
+     * @return filmo įvertinimų sąrašas
+     */
+    public List&lt;Rating&gt; getRatings() {
+<span class="fc" id="L184">        return ratings;</span>
+    }
+
+    /**
+     * Grąžina filmo aktorių sąrašą.
+     *
+     * @return filmo aktorių sąrašas
+     */
+    public List&lt;Actor&gt; getActors() {
+<span class="fc" id="L193">        return actors;</span>
+    }
+
+    /**
+     * Grąžina filmo režisierių sąrašą.
+     *
+     * @return filmo režisierių sąrašas
+     */
+    public List&lt;Director&gt; getDirectors() {
+<span class="fc" id="L202">        return directors;</span>
+    }
+
+    /**
+     * Grąžina filmo scenarijaus autorių sąrašą.
+     *
+     * @return filmo scenarijaus autorių sąrašas
+     */
+    public List&lt;Writer&gt; getWriters() {
+<span class="fc" id="L211">        return writers;</span>
+    }
+
+    /**
+     * Grąžina filmo žanrų sąrašą.
+     *
+     * @return filmo žanrų sąrašas
+     */
+    public List&lt;Genre&gt; getGenres() {
+<span class="fc" id="L220">        return genres;</span>
+    }
+
+    /**
+     * Grąžina filmo kalbų sąrašą.
+     *
+     * @return filmo kalbų sąrašas
+     */
+    public List&lt;Language&gt; getLanguages() {
+<span class="fc" id="L229">        return languages;</span>
+    }
+
+    /**
+     * Grąžina filmo kilmės šalių sąrašą.
+     *
+     * @return filmo kilmės šalių sąrašas
+     */
+    public List&lt;Country&gt; getCountries() {
+<span class="fc" id="L238">        return countries;</span>
+    }
+
+    /**
+     * Nustato filmo pavadinimą.
+     *
+     * @param title filmo pavadinimas
+     */
+    public void setTitle(String title) {
+<span class="fc" id="L247">        this.title = title;</span>
+<span class="fc" id="L248">    }</span>
+
+    /**
+     * Nustato filmo išleidimo metus.
+     *
+     * @param year filmo išleidimo metai
+     */
+    public void setYear(String year) {
+<span class="fc" id="L256">        this.year = year;</span>
+<span class="fc" id="L257">    }</span>
+
+    /**
+     * Nustato filmo išleidimo datą.
+     *
+     * @param released filmo išleidimo data
+     */
+    public void setReleased(String released) {
+<span class="fc" id="L265">        this.released = released;</span>
+<span class="fc" id="L266">    }</span>
+
+    /**
+     * Nustato filmo trukmę.
+     *
+     * @param runtime filmo trukmė
+     */
+    public void setRuntime(String runtime) {
+<span class="fc" id="L274">        this.runtime = runtime;</span>
+<span class="fc" id="L275">    }</span>
+
+    /**
+     * Nustato filmo siužetą.
+     *
+     * @param plot filmo siužetas
+     */
+    public void setPlot(String plot) {
+<span class="fc" id="L283">        this.plot = plot;</span>
+<span class="fc" id="L284">    }</span>
+
+    /**
+     * Nustato filmo apdovanojimus.
+     *
+     * @param awards filmo apdovanojimai
+     */
+    public void setAwards(String awards) {
+<span class="fc" id="L292">        this.awards = awards;</span>
+<span class="fc" id="L293">    }</span>
+
+    /**
+     * Nustato filmo plakato nuorodą.
+     *
+     * @param poster plakato nuoroda
+     */
+    public void setPoster(String poster) {
+<span class="fc" id="L301">        this.poster = poster;</span>
+<span class="fc" id="L302">    }</span>
+
+    /**
+     * Nustato filmo įvertinimų sąrašą.
+     *
+     * @param ratings filmo įvertinimų sąrašas
+     */
+    public void setRatings(List&lt;Rating&gt; ratings) {
+<span class="fc" id="L310">        this.ratings = ratings;</span>
+<span class="fc" id="L311">    }</span>
+
+    /**
+     * Nustato filmo aktorių sąrašą.
+     *
+     * @param actors filmo aktorių sąrašas
+     */
+    public void setActors(List&lt;Actor&gt; actors) {
+<span class="fc" id="L319">        this.actors = actors;</span>
+<span class="fc" id="L320">    }</span>
+
+    /**
+     * Nustato filmo režisierių sąrašą.
+     *
+     * @param directors filmo režisierių sąrašas
+     */
+    public void setDirectors(List&lt;Director&gt; directors) {
+<span class="fc" id="L328">        this.directors = directors;</span>
+<span class="fc" id="L329">    }</span>
+
+    /**
+     * Nustato filmo scenarijaus autorių sąrašą.
+     *
+     * @param writers filmo scenarijaus autorių sąrašas
+     */
+    public void setWriters(List&lt;Writer&gt; writers) {
+<span class="fc" id="L337">        this.writers = writers;</span>
+<span class="fc" id="L338">    }</span>
+
+    /**
+     * Nustato filmo žanrų sąrašą.
+     *
+     * @param genres filmo žanrų sąrašas
+     */
+    public void setGenres(List&lt;Genre&gt; genres) {
+<span class="fc" id="L346">        this.genres = genres;</span>
+<span class="fc" id="L347">    }</span>
+
+    /**
+     * Nustato filmo kalbų sąrašą.
+     *
+     * @param languages filmo kalbų sąrašas
+     */
+    public void setLanguages(List&lt;Language&gt; languages) {
+<span class="fc" id="L355">        this.languages = languages;</span>
+<span class="fc" id="L356">    }</span>
+
+    /**
+     * Nustato filmo kilmės šalių sąrašą.
+     *
+     * @param countries filmo kilmės šalių sąrašas
+     */
+    public void setCountries(List&lt;Country&gt; countries) {
+<span class="fc" id="L364">        this.countries = countries;</span>
+<span class="fc" id="L365">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

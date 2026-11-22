@@ -7,3 +7,4 @@
 /Users/dalecinovic/Documents/GitHub/ProgramuSistemuTestavimasProjektas/backend/src/test/java/lt/viko/eif/dalencinovic/lstarkus/tsaviscevas/KinoFilmai/model/ModelTest.java
 /Users/dalecinovic/Documents/GitHub/ProgramuSistemuTestavimasProjektas/backend/src/test/java/lt/viko/eif/dalencinovic/lstarkus/tsaviscevas/KinoFilmai/service/MovieServiceTest.java
 /Users/dalecinovic/Documents/GitHub/ProgramuSistemuTestavimasProjektas/backend/src/test/java/lt/viko/eif/dalencinovic/lstarkus/tsaviscevas/KinoFilmai/service/MovieViewServiceTest.java
+/Users/dalecinovic/Documents/GitHub/ProgramuSistemuTestavimasProjektas/backend/src/test/java/lt/viko/eif/dalencinovic/lstarkus/tsaviscevas/KinoFilmai/service/OmdbServiceTest.java

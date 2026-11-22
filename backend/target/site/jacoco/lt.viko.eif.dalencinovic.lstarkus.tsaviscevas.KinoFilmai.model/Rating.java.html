@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Rating.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.model</a> &gt; <span class="el_source">Rating.java</span></div><h1>Rating.java</h1><pre class="source lang-java linenums">package lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.model;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
+
+/**
+ * Entitity, saugantis filmo vertinimo informaciją.
+ */
+@Entity
+@Table(name = &quot;rating&quot;)
+@AttributeOverride(
+        name = &quot;id&quot;,
+        column = @Column(name = &quot;rating_id&quot;)
+)
+public class Rating extends BaseEntity {
+    @JsonIgnore
+    @ManyToOne
+    @JoinColumn(name = &quot;movie_id&quot;)
+    private Movie movie;
+
+    private String source;
+
+    @Column(name = &quot;rating_value&quot;)
+    private String value;
+
+<span class="fc" id="L26">    public Rating() {</span>
+<span class="fc" id="L27">    }</span>
+
+<span class="fc" id="L29">    public Rating(Movie movie, String source, String value) {</span>
+<span class="fc" id="L30">        this.movie = movie;</span>
+<span class="fc" id="L31">        this.source = source;</span>
+<span class="fc" id="L32">        this.value = value;</span>
+<span class="fc" id="L33">    }</span>
+
+    /**
+     * Grąžina filmą, kuriam priklauso vertinimas.
+     *
+     * @return filmas
+     */
+    public Movie getMovie() {
+<span class="fc" id="L41">        return movie;</span>
+    }
+
+    /**
+     * Grąžina vertinimo šaltinį.
+     *
+     * @return vertinimo šaltinis
+     */
+    public String getSource() {
+<span class="fc" id="L50">        return source;</span>
+    }
+
+    /**
+     * Grąžina vertinimo reikšmę.
+     *
+     * @return vertinimo reikšmė
+     */
+    public String getValue() {
+<span class="fc" id="L59">        return value;</span>
+    }
+
+    /**
+     * Nustato filmą, kuriam priklauso vertinimas.
+     *
+     * @param movie filmas
+     */
+    public void setMovie(Movie movie) {
+<span class="fc" id="L68">        this.movie = movie;</span>
+<span class="fc" id="L69">    }</span>
+
+    /**
+     * Nustato vertinimo šaltinį.
+     *
+     * @param source vertinimo šaltinis
+     */
+    public void setSource(String source) {
+<span class="fc" id="L77">        this.source = source;</span>
+<span class="fc" id="L78">    }</span>
+
+    /**
+     * Nustato vertinimo reikšmę.
+     *
+     * @param value vertinimo reikšmė
+     */
+    public void setValue(String value) {
+<span class="fc" id="L86">        this.value = value;</span>
+<span class="fc" id="L87">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MovieViewService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.service</a> &gt; <span class="el_source">MovieViewService.java</span></div><h1>MovieViewService.java</h1><pre class="source lang-java linenums">package lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.service;
+
+import lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.model.Movie;
+import lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.model.MovieView;
+import lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.repository.MovieViewRepository;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.util.List;
+
+/**
+ * Servisas, skirtas filmų peržiūrų statistikos valdymui.
+ * Registruoja ir analizuoja filmų peržiūrų informaciją.
+ */
+@Service
+public class MovieViewService {
+
+    private final MovieViewRepository movieViewRepository;
+
+    /**
+     * Sukuria naują peržiūrų statistikos servisą.
+     *
+     * @param movieViewRepository peržiūrų duomenų saugykla
+     */
+<span class="fc" id="L25">    public MovieViewService(MovieViewRepository movieViewRepository) {</span>
+<span class="fc" id="L26">        this.movieViewRepository = movieViewRepository;</span>
+<span class="fc" id="L27">    }</span>
+
+    /**
+     * Užregistruoja filmo peržiūrą.
+     * Jei peržiūra tą dieną jau egzistuoja,
+     * padidinamas jos skaitiklis.
+     *
+     * @param movie peržiūrėtas filmas
+     */
+    public void registerView(Movie movie) {
+
+<span class="fc" id="L38">        LocalDate today = LocalDate.now();</span>
+
+<span class="fc" id="L40">        MovieView view =</span>
+                movieViewRepository
+<span class="fc" id="L42">                        .findByMovieAndViewDate(movie, today)</span>
+<span class="fc" id="L43">                        .orElse(null);</span>
+
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        if (view == null) {</span>
+
+<span class="fc" id="L47">            view = new MovieView();</span>
+
+<span class="fc" id="L49">            view.setMovie(movie);</span>
+<span class="fc" id="L50">            view.setViewDate(today);</span>
+<span class="fc" id="L51">            view.setViewCount(1);</span>
+
+        } else {
+
+<span class="fc" id="L55">            view.setViewCount(</span>
+<span class="fc" id="L56">                    view.getViewCount() + 1</span>
+            );
+        }
+
+<span class="fc" id="L60">        movieViewRepository.save(view);</span>
+<span class="fc" id="L61">    }</span>
+
+    /**
+     * Grąžina populiariausius šiandien peržiūrėtus filmus.
+     *
+     * @return filmų sąrašas
+     */
+    public List&lt;Movie&gt; getTopTodayMovies() {
+
+<span class="fc" id="L70">        return movieViewRepository</span>
+<span class="fc" id="L71">                .findTopToday()</span>
+<span class="fc" id="L72">                .stream()</span>
+<span class="fc" id="L73">                .map(MovieView::getMovie)</span>
+<span class="fc" id="L74">                .distinct()</span>
+<span class="fc" id="L75">                .toList();</span>
+    }
+
+    /**
+     * Grąžina populiariausius šio mėnesio filmus.
+     *
+     * @return filmų sąrašas
+     */
+    public List&lt;Movie&gt; getTopMonthMovies() {
+
+<span class="fc" id="L85">        return movieViewRepository</span>
+<span class="fc" id="L86">                .findTopThisMonth()</span>
+<span class="fc" id="L87">                .stream()</span>
+<span class="fc" id="L88">                .map(MovieView::getMovie)</span>
+<span class="fc" id="L89">                .distinct()</span>
+<span class="fc" id="L90">                .toList();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

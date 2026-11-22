@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MovieView.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.model</a> &gt; <span class="el_source">MovieView.java</span></div><h1>MovieView.java</h1><pre class="source lang-java linenums">package lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.model;
+
+import jakarta.persistence.*;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+/**
+ * Entitity, saugantis informaciją apie filmo peržiūras.
+ */
+@Entity
+@Table(name = &quot;movie_view&quot;)
+@AttributeOverride(
+        name = &quot;id&quot;,
+        column = @Column(name = &quot;movie_view_id&quot;)
+)
+public class MovieView extends BaseEntity {
+
+    @ManyToOne
+    @JoinColumn(name = &quot;movie_id&quot;)
+    private Movie movie;
+
+    private LocalDate viewDate;
+
+    private Integer viewCount;
+
+<span class="fc" id="L27">    public MovieView() {</span>
+<span class="fc" id="L28">    }</span>
+
+<span class="fc" id="L30">    public MovieView(Movie movie, LocalDate viewDate, Integer viewCount) {</span>
+<span class="fc" id="L31">        this.movie = movie;</span>
+<span class="fc" id="L32">        this.viewDate = viewDate;</span>
+<span class="fc" id="L33">        this.viewCount = viewCount;</span>
+<span class="fc" id="L34">    }</span>
+
+    /**
+     * Grąžina filmą, kuriam priklauso peržiūros įrašas.
+     *
+     * @return filmas
+     */
+    public Movie getMovie() {
+<span class="fc" id="L42">        return movie;</span>
+    }
+
+    /**
+     * Grąžina peržiūros datą.
+     *
+     * @return peržiūros data
+     */
+    public LocalDate getViewDate() {
+<span class="fc" id="L51">        return viewDate;</span>
+    }
+
+    /**
+     * Grąžina peržiūrų skaičių.
+     *
+     * @return peržiūrų skaičius
+     */
+    public Integer getViewCount() {
+<span class="fc" id="L60">        return viewCount;</span>
+    }
+
+    /**
+     * Nustato filmą, kuriam priklauso peržiūros įrašas.
+     *
+     * @param movie filmas
+     */
+    public void setMovie(Movie movie) {
+<span class="fc" id="L69">        this.movie = movie;</span>
+<span class="fc" id="L70">    }</span>
+
+    /**
+     * Nustato peržiūros datą.
+     *
+     * @param viewDate peržiūros data
+     */
+    public void setViewDate(LocalDate viewDate) {
+<span class="fc" id="L78">        this.viewDate = viewDate;</span>
+<span class="fc" id="L79">    }</span>
+
+    /**
+     * Nustato peržiūrų skaičių.
+     *
+     * @param viewCount peržiūrų skaičius
+     */
+    public void setViewCount(Integer viewCount) {
+<span class="fc" id="L87">        this.viewCount = viewCount;</span>
+<span class="fc" id="L88">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

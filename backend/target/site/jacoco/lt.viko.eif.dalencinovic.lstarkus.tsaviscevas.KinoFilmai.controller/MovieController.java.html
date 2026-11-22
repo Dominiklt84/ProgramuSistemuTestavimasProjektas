@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MovieController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.controller</a> &gt; <span class="el_source">MovieController.java</span></div><h1>MovieController.java</h1><pre class="source lang-java linenums">package lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.controller;
+
+import lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.model.Movie;
+import lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.service.MovieService;
+import lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.service.MovieViewService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.CollectionModel;
+
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.*;
+
+/**
+ * REST valdiklis, skirtas filmų duomenų valdymui.
+ * Leidžia gauti, kurti, atnaujinti ir šalinti filmus.
+ */
+@CrossOrigin(origins = &quot;http://localhost:5173&quot;)
+@RestController
+@RequestMapping(&quot;/api/movies&quot;)
+public class MovieController {
+
+    private final MovieService movieService;
+    private final MovieViewService movieViewService;
+
+    /**
+     * Sukuria naują valdiklio objektą.
+     *
+     * @param movieService servisas, atsakingas už filmų valdymą
+     * @param movieViewService servisas, atsakingas už filmų peržiūrų statistiką
+     */
+<span class="fc" id="L34">    public MovieController(MovieService movieService, MovieViewService movieViewService) {</span>
+<span class="fc" id="L35">        this.movieService = movieService;</span>
+<span class="fc" id="L36">        this.movieViewService = movieViewService;</span>
+<span class="fc" id="L37">    }</span>
+
+    /**
+     * Grąžina visų sistemoje esančių filmų sąrašą.
+     *
+     * @return filmų kolekcija su HATEOAS nuorodomis
+     */
+    @GetMapping
+    public ResponseEntity&lt;CollectionModel&lt;EntityModel&lt;Movie&gt;&gt;&gt; getAllMovies() {
+
+<span class="fc" id="L47">        List&lt;Movie&gt; movieList = movieService.getAllMovies();</span>
+
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        if (movieList.isEmpty()) {</span>
+<span class="fc" id="L50">            return ResponseEntity.notFound().build();</span>
+        }
+
+<span class="fc" id="L53">        List&lt;EntityModel&lt;Movie&gt;&gt; movies =</span>
+<span class="fc" id="L54">                movieList.stream()</span>
+<span class="fc" id="L55">                        .map(movie -&gt; EntityModel.of(movie,</span>
+<span class="fc" id="L56">                                linkTo(methodOn(MovieController.class)</span>
+<span class="fc" id="L57">                                        .getMovieById(movie.getId()))</span>
+<span class="fc" id="L58">                                        .withSelfRel()))</span>
+<span class="fc" id="L59">                        .toList();</span>
+
+<span class="fc" id="L61">        CollectionModel&lt;EntityModel&lt;Movie&gt;&gt; collectionModel =</span>
+<span class="fc" id="L62">                CollectionModel.of(</span>
+                        movies,
+<span class="fc" id="L64">                        linkTo(methodOn(MovieController.class)</span>
+<span class="fc" id="L65">                                .getAllMovies())</span>
+<span class="fc" id="L66">                                .withSelfRel()</span>
+                );
+
+<span class="fc" id="L69">        return ResponseEntity.ok(collectionModel);</span>
+    }
+
+    /**
+     * Suranda filmą pagal identifikatorių.
+     *
+     * @param id filmo identifikatorius
+     * @return rastas filmas arba 404 klaida, jei filmas nerastas
+     */
+    @GetMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;EntityModel&lt;Movie&gt;&gt; getMovieById(@PathVariable Long id) {
+
+<span class="fc" id="L81">        return movieService.getMovieById(id)</span>
+<span class="fc" id="L82">                .map(movie -&gt; EntityModel.of(movie,</span>
+<span class="fc" id="L83">                        linkTo(methodOn(MovieController.class)</span>
+<span class="fc" id="L84">                                .getMovieById(id))</span>
+<span class="fc" id="L85">                                .withSelfRel(),</span>
+
+<span class="fc" id="L87">                        linkTo(methodOn(MovieController.class)</span>
+<span class="fc" id="L88">                                .getAllMovies())</span>
+<span class="fc" id="L89">                                .withRel(&quot;all-movies&quot;)</span>
+                ))
+<span class="fc" id="L91">                .map(ResponseEntity::ok)</span>
+<span class="fc" id="L92">                .orElse(ResponseEntity.notFound().build());</span>
+    }
+
+    /**
+     * Sukuria naują filmą ir išsaugo jį duomenų bazėje.
+     *
+     * @param movie kuriamas filmas
+     * @return sukurtas filmas su HATEOAS nuorodomis
+     */
+    @PostMapping
+    public ResponseEntity&lt;EntityModel&lt;Movie&gt;&gt; createMovie(@RequestBody Movie movie) {
+<span class="fc" id="L103">        Movie savedMovie = movieService.saveMovie(movie);</span>
+
+<span class="fc" id="L105">        EntityModel&lt;Movie&gt; model = EntityModel.of(savedMovie,</span>
+<span class="fc" id="L106">                linkTo(methodOn(MovieController.class).getMovieById(savedMovie.getId())).withSelfRel(),</span>
+<span class="fc" id="L107">                linkTo(methodOn(MovieController.class).getAllMovies()).withRel(&quot;all-movies&quot;)</span>
+        );
+
+<span class="fc" id="L110">        return ResponseEntity</span>
+<span class="fc" id="L111">                .created(linkTo(methodOn(MovieController.class).getMovieById(savedMovie.getId())).toUri())</span>
+<span class="fc" id="L112">                .body(model);</span>
+    }
+
+    /**
+     * Atnaujina esamo filmo informaciją.
+     *
+     * @param id atnaujinamo filmo identifikatorius
+     * @param updatedMovie nauji filmo duomenys
+     * @return atnaujintas filmas arba 404 klaida, jei filmas nerastas
+     */
+    @PutMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;EntityModel&lt;Movie&gt;&gt; updateMovie(@PathVariable Long id,
+                                                          @RequestBody Movie updatedMovie) {
+
+<span class="fc" id="L126">        return movieService.getMovieById(id)</span>
+<span class="fc" id="L127">                .map(movie -&gt; {</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">                    if (updatedMovie.getTitle() != null) {</span>
+<span class="fc" id="L129">                        movie.setTitle(updatedMovie.getTitle());</span>
+                    }
+
+<span class="pc bpc" id="L132" title="1 of 2 branches missed.">                    if (updatedMovie.getYear() != null) {</span>
+<span class="nc" id="L133">                        movie.setYear(updatedMovie.getYear());</span>
+                    }
+
+<span class="fc bfc" id="L136" title="All 2 branches covered.">                    if (updatedMovie.getPlot() != null) {</span>
+<span class="fc" id="L137">                        movie.setPlot(updatedMovie.getPlot());</span>
+                    }
+
+<span class="fc" id="L140">                    Movie savedMovie = movieService.saveMovie(movie);</span>
+
+<span class="fc" id="L142">                    EntityModel&lt;Movie&gt; model = EntityModel.of(savedMovie,</span>
+<span class="fc" id="L143">                            linkTo(methodOn(MovieController.class).getMovieById(id)).withSelfRel(),</span>
+<span class="fc" id="L144">                            linkTo(methodOn(MovieController.class).getAllMovies()).withRel(&quot;all-movies&quot;)</span>
+                    );
+
+<span class="fc" id="L147">                    return ResponseEntity.ok(model);</span>
+                })
+<span class="fc" id="L149">                .orElse(ResponseEntity.notFound().build());</span>
+    }
+
+    /**
+     * Pašalina filmą iš duomenų bazės.
+     *
+     * @param id šalinamo filmo identifikatorius
+     * @return 204 atsakymas sėkmingo pašalinimo atveju
+     */
+    @DeleteMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; deleteMovie(@PathVariable Long id) {
+
+<span class="fc bfc" id="L161" title="All 2 branches covered.">        if (movieService.getMovieById(id).isEmpty()) {</span>
+<span class="fc" id="L162">            return ResponseEntity.notFound().build();</span>
+        }
+
+<span class="fc" id="L165">        movieService.deleteMovie(id);</span>
+
+<span class="fc" id="L167">        return ResponseEntity.noContent().build();</span>
+    }
+
+    /**
+     * Ieško filmų pagal pavadinimą.
+     *
+     * @param title ieškomo filmo pavadinimas
+     * @return rastų filmų kolekcija
+     */
+    @GetMapping(&quot;/search&quot;)
+    public ResponseEntity&lt;CollectionModel&lt;EntityModel&lt;Movie&gt;&gt;&gt; searchMovies(@RequestParam String title) {
+
+<span class="fc" id="L179">        List&lt;Movie&gt; movieList = movieService.searchMovies(title);</span>
+
+<span class="fc bfc" id="L181" title="All 2 branches covered.">        if (movieList.isEmpty()) {</span>
+<span class="fc" id="L182">            return ResponseEntity.notFound().build();</span>
+        }
+
+<span class="fc" id="L185">        List&lt;EntityModel&lt;Movie&gt;&gt; movies = movieList.stream()</span>
+<span class="fc" id="L186">                .map(movie -&gt; EntityModel.of(movie,</span>
+<span class="fc" id="L187">                        linkTo(methodOn(MovieController.class)</span>
+<span class="fc" id="L188">                                .getMovieById(movie.getId()))</span>
+<span class="fc" id="L189">                                .withSelfRel()</span>
+                ))
+<span class="fc" id="L191">                .toList();</span>
+
+<span class="fc" id="L193">        CollectionModel&lt;EntityModel&lt;Movie&gt;&gt; collectionModel =</span>
+<span class="fc" id="L194">                CollectionModel.of(</span>
+                        movies,
+<span class="fc" id="L196">                        linkTo(methodOn(MovieController.class)</span>
+<span class="fc" id="L197">                                .searchMovies(title))</span>
+<span class="fc" id="L198">                                .withSelfRel(),</span>
+<span class="fc" id="L199">                        linkTo(methodOn(MovieController.class)</span>
+<span class="fc" id="L200">                                .getAllMovies())</span>
+<span class="fc" id="L201">                                .withRel(&quot;all-movies&quot;)</span>
+                );
+
+<span class="fc" id="L204">        return ResponseEntity.ok(collectionModel);</span>
+    }
+
+    /**
+     * Ieško filmo OMDb sistemoje.
+     * Jei filmas jau egzistuoja duomenų bazėje,
+     * grąžinamas esamas įrašas.
+     *
+     * @param title filmo pavadinimas
+     * @return rastas filmas arba 404 klaida
+     */
+    @GetMapping(&quot;/omdb&quot;)
+    public ResponseEntity&lt;EntityModel&lt;Movie&gt;&gt; getMovieFromOmdb(
+            @RequestParam String title) {
+
+<span class="fc" id="L219">        Movie movie = movieService.getOrFetchMovie(title);</span>
+
+<span class="fc bfc" id="L221" title="All 2 branches covered.">        if (movie == null) {</span>
+<span class="fc" id="L222">            return ResponseEntity.notFound().build();</span>
+        }
+
+<span class="fc" id="L225">        EntityModel&lt;Movie&gt; model = EntityModel.of(</span>
+                movie,
+<span class="fc" id="L227">                linkTo(methodOn(MovieController.class)</span>
+<span class="fc" id="L228">                        .getMovieById(movie.getId()))</span>
+<span class="fc" id="L229">                        .withSelfRel(),</span>
+
+<span class="fc" id="L231">                linkTo(methodOn(MovieController.class)</span>
+<span class="fc" id="L232">                        .getAllMovies())</span>
+<span class="fc" id="L233">                        .withRel(&quot;all-movies&quot;)</span>
+        );
+
+<span class="fc" id="L236">        return ResponseEntity.ok(model);</span>
+    }
+
+    /**
+     * Grąžina populiariausius šiandien peržiūrėtus filmus.
+     *
+     * @return filmų sąrašas pagal dienos peržiūrų statistiką
+     */
+    @GetMapping(&quot;/top/day&quot;)
+    public ResponseEntity&lt;CollectionModel&lt;EntityModel&lt;Movie&gt;&gt;&gt; getTopTodayMovies() {
+
+<span class="fc" id="L247">        List&lt;EntityModel&lt;Movie&gt;&gt; movies =</span>
+<span class="fc" id="L248">                movieViewService.getTopTodayMovies()</span>
+<span class="fc" id="L249">                        .stream()</span>
+<span class="fc" id="L250">                        .map(movie -&gt; EntityModel.of(</span>
+                                movie,
+<span class="fc" id="L252">                                linkTo(methodOn(MovieController.class)</span>
+<span class="fc" id="L253">                                        .getMovieById(movie.getId()))</span>
+<span class="fc" id="L254">                                        .withSelfRel()</span>
+                        ))
+<span class="fc" id="L256">                        .toList();</span>
+
+<span class="fc bfc" id="L258" title="All 2 branches covered.">        if (movies.isEmpty()) {</span>
+<span class="fc" id="L259">            return ResponseEntity.notFound().build();</span>
+        }
+
+<span class="fc" id="L262">        CollectionModel&lt;EntityModel&lt;Movie&gt;&gt; model =</span>
+<span class="fc" id="L263">                CollectionModel.of(</span>
+                        movies,
+<span class="fc" id="L265">                        linkTo(methodOn(MovieController.class)</span>
+<span class="fc" id="L266">                                .getTopTodayMovies())</span>
+<span class="fc" id="L267">                                .withSelfRel(),</span>
+
+<span class="fc" id="L269">                        linkTo(methodOn(MovieController.class)</span>
+<span class="fc" id="L270">                                .getTopMonthMovies())</span>
+<span class="fc" id="L271">                                .withRel(&quot;top-month&quot;),</span>
+
+<span class="fc" id="L273">                        linkTo(methodOn(MovieController.class)</span>
+<span class="fc" id="L274">                                .getAllMovies())</span>
+<span class="fc" id="L275">                                .withRel(&quot;all-movies&quot;)</span>
+                );
+
+<span class="fc" id="L278">        return ResponseEntity.ok(model);</span>
+    }
+
+    /**
+     * Grąžina populiariausius šio mėnesio filmus.
+     *
+     * @return filmų sąrašas pagal mėnesio peržiūrų statistiką
+     */
+    @GetMapping(&quot;/top/month&quot;)
+    public ResponseEntity&lt;CollectionModel&lt;EntityModel&lt;Movie&gt;&gt;&gt; getTopMonthMovies() {
+
+<span class="fc" id="L289">        List&lt;EntityModel&lt;Movie&gt;&gt; movies =</span>
+<span class="fc" id="L290">                movieViewService.getTopMonthMovies()</span>
+<span class="fc" id="L291">                        .stream()</span>
+<span class="fc" id="L292">                        .map(movie -&gt; EntityModel.of(</span>
+                                movie,
+<span class="fc" id="L294">                                linkTo(methodOn(MovieController.class)</span>
+<span class="fc" id="L295">                                        .getMovieById(movie.getId()))</span>
+<span class="fc" id="L296">                                        .withSelfRel()</span>
+                        ))
+<span class="fc" id="L298">                        .toList();</span>
+
+<span class="fc bfc" id="L300" title="All 2 branches covered.">        if (movies.isEmpty()) {</span>
+<span class="fc" id="L301">            return ResponseEntity.notFound().build();</span>
+        }
+
+<span class="fc" id="L304">        CollectionModel&lt;EntityModel&lt;Movie&gt;&gt; model =</span>
+<span class="fc" id="L305">                CollectionModel.of(</span>
+                        movies,
+<span class="fc" id="L307">                        linkTo(methodOn(MovieController.class)</span>
+<span class="fc" id="L308">                                .getTopMonthMovies())</span>
+<span class="fc" id="L309">                                .withSelfRel(),</span>
+
+<span class="fc" id="L311">                        linkTo(methodOn(MovieController.class)</span>
+<span class="fc" id="L312">                                .getTopTodayMovies())</span>
+<span class="fc" id="L313">                                .withRel(&quot;top-day&quot;),</span>
+
+<span class="fc" id="L315">                        linkTo(methodOn(MovieController.class)</span>
+<span class="fc" id="L316">                                .getAllMovies())</span>
+<span class="fc" id="L317">                                .withRel(&quot;all-movies&quot;)</span>
+                );
+
+<span class="fc" id="L320">        return ResponseEntity.ok(model);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

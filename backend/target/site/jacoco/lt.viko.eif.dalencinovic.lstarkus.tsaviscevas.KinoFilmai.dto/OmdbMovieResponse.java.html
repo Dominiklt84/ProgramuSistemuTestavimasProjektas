@@ -1,0 +1,364 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OmdbMovieResponse.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.dto</a> &gt; <span class="el_source">OmdbMovieResponse.java</span></div><h1>OmdbMovieResponse.java</h1><pre class="source lang-java linenums">package lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.dto;
+
+import java.util.List;
+
+/**
+ * DTO objektas, aprašantis OMDb API grąžinamą atsakymą.
+ * Naudojamas duomenų perdavimui tarp sistemų.
+ */
+<span class="fc" id="L9">public class OmdbMovieResponse {</span>
+
+    private String Title;
+    private String Year;
+    private String Released;
+    private String Runtime;
+    private String Plot;
+    private String Awards;
+    private String Poster;
+    private String Response;
+
+    private String Rated;
+    private String Genre;
+    private String Actors;
+    private String Director;
+    private String Writer;
+    private String Language;
+    private String Country;
+
+    private List&lt;OmdbRatingResponse&gt; Ratings;
+
+    /**
+     * Grąžina filmo įvertinimų sąrašą.
+     *
+     * @return filmo įvertinimų sąrašas
+     */
+    public List&lt;OmdbRatingResponse&gt; getRatings() {
+<span class="fc" id="L36">        return Ratings;</span>
+    }
+
+    /**
+     * Nustato filmo įvertinimų sąrašą.
+     *
+     * @param ratings filmo įvertinimų sąrašas
+     */
+    public void setRatings(List&lt;OmdbRatingResponse&gt; ratings) {
+<span class="fc" id="L45">        Ratings = ratings;</span>
+<span class="fc" id="L46">    }</span>
+
+    /**
+     * DTO objektas, aprašantis filmo įvertinimą,
+     * grąžinamą iš OMDb API.
+     */
+<span class="fc" id="L52">    public static class OmdbRatingResponse {</span>
+
+        private String Source;
+        private String Value;
+
+        /**
+         * Grąžina įvertinimo šaltinį.
+         *
+         * @return įvertinimo šaltinis
+         */
+        public String getSource() {
+<span class="fc" id="L63">            return Source;</span>
+        }
+
+        /**
+         * Nustato įvertinimo šaltinį.
+         *
+         * @param source įvertinimo šaltinis
+         */
+        public void setSource(String source) {
+<span class="fc" id="L72">            Source = source;</span>
+<span class="fc" id="L73">        }</span>
+
+        /**
+         * Grąžina įvertinimo reikšmę.
+         *
+         * @return įvertinimo reikšmė
+         */
+        public String getValue() {
+<span class="fc" id="L81">            return Value;</span>
+        }
+
+        /**
+         * Nustato įvertinimo reikšmę.
+         *
+         * @param value įvertinimo reikšmė
+         */
+        public void setValue(String value) {
+<span class="fc" id="L90">            Value = value;</span>
+<span class="fc" id="L91">        }</span>
+    }
+
+    /**
+     * Grąžina filmo šalį.
+     *
+     * @return filmo šalis
+     */
+    public String getCountry() {
+<span class="fc" id="L100">        return Country;</span>
+    }
+
+    /**
+     * Nustato filmo šalį.
+     *
+     * @param country filmo šalis
+     */
+    public void setCountry(String country) {
+<span class="fc" id="L109">        Country = country;</span>
+<span class="fc" id="L110">    }</span>
+
+    /**
+     * Grąžina filmo kalbą.
+     *
+     * @return filmo kalba
+     */
+    public String getLanguage() {
+<span class="fc" id="L118">        return Language;</span>
+    }
+
+    /**
+     * Nustato filmo kalbą.
+     *
+     * @param language filmo kalba
+     */
+    public void setLanguage(String language) {
+<span class="fc" id="L127">        Language = language;</span>
+<span class="fc" id="L128">    }</span>
+
+    /**
+     * Grąžina filmo scenarijaus autorių.
+     *
+     * @return scenarijaus autorius
+     */
+    public String getWriter() {
+<span class="fc" id="L136">        return Writer;</span>
+    }
+
+    /**
+     * Nustato filmo scenarijaus autorių.
+     *
+     * @param writer scenarijaus autorius
+     */
+    public void setWriter(String writer) {
+<span class="fc" id="L145">        Writer = writer;</span>
+<span class="fc" id="L146">    }</span>
+
+    /**
+     * Grąžina filmo režisierių.
+     *
+     * @return filmo režisierius
+     */
+    public String getDirector() {
+<span class="fc" id="L154">        return Director;</span>
+    }
+
+    /**
+     * Nustato filmo režisierių.
+     *
+     * @param director filmo režisierius
+     */
+    public void setDirector(String director) {
+<span class="fc" id="L163">        Director = director;</span>
+<span class="fc" id="L164">    }</span>
+
+    /**
+     * Grąžina filmo aktorius.
+     *
+     * @return filmo aktoriai
+     */
+    public String getActors() {
+<span class="fc" id="L172">        return Actors;</span>
+    }
+
+    /**
+     * Nustato filmo aktorius.
+     *
+     * @param actors filmo aktoriai
+     */
+    public void setActors(String actors) {
+<span class="fc" id="L181">        Actors = actors;</span>
+<span class="fc" id="L182">    }</span>
+
+    /**
+     * Grąžina filmo žanrą.
+     *
+     * @return filmo žanras
+     */
+    public String getGenre() {
+<span class="fc" id="L190">        return Genre;</span>
+    }
+
+    /**
+     * Nustato filmo žanrą.
+     *
+     * @param genre filmo žanras
+     */
+    public void setGenre(String genre) {
+<span class="fc" id="L199">        Genre = genre;</span>
+<span class="fc" id="L200">    }</span>
+
+    /**
+     * Grąžina filmo amžiaus cenzą.
+     *
+     * @return filmo amžiaus cenzas
+     */
+    public String getRated() {
+<span class="fc" id="L208">        return Rated;</span>
+    }
+
+    /**
+     * Nustato filmo amžiaus cenzą.
+     *
+     * @param rated filmo amžiaus cenzas
+     */
+    public void setRated(String rated) {
+<span class="fc" id="L217">        Rated = rated;</span>
+<span class="fc" id="L218">    }</span>
+
+    /**
+     * Grąžina filmo pavadinimą.
+     *
+     * @return filmo pavadinimas
+     */
+    public String getTitle() {
+<span class="fc" id="L226">        return Title;</span>
+    }
+
+    /**
+     * Nustato filmo pavadinimą.
+     *
+     * @param title filmo pavadinimas
+     */
+    public void setTitle(String title) {
+<span class="fc" id="L235">        Title = title;</span>
+<span class="fc" id="L236">    }</span>
+
+    /**
+     * Grąžina filmo išleidimo metus.
+     *
+     * @return filmo išleidimo metai
+     */
+    public String getYear() {
+<span class="fc" id="L244">        return Year;</span>
+    }
+
+    /**
+     * Nustato filmo išleidimo metus.
+     *
+     * @param year filmo išleidimo metai
+     */
+    public void setYear(String year) {
+<span class="fc" id="L253">        Year = year;</span>
+<span class="fc" id="L254">    }</span>
+
+    /**
+     * Grąžina filmo išleidimo datą.
+     *
+     * @return filmo išleidimo data
+     */
+    public String getReleased() {
+<span class="fc" id="L262">        return Released;</span>
+    }
+
+    /**
+     * Nustato filmo išleidimo datą.
+     *
+     * @param released filmo išleidimo data
+     */
+    public void setReleased(String released) {
+<span class="fc" id="L271">        Released = released;</span>
+<span class="fc" id="L272">    }</span>
+
+    /**
+     * Grąžina filmo trukmę.
+     *
+     * @return filmo trukmė
+     */
+    public String getRuntime() {
+<span class="fc" id="L280">        return Runtime;</span>
+    }
+
+    /**
+     * Nustato filmo trukmę.
+     *
+     * @param runtime filmo trukmė
+     */
+    public void setRuntime(String runtime) {
+<span class="fc" id="L289">        Runtime = runtime;</span>
+<span class="fc" id="L290">    }</span>
+
+    /**
+     * Grąžina filmo siužetą.
+     *
+     * @return filmo siužetas
+     */
+    public String getPlot() {
+<span class="fc" id="L298">        return Plot;</span>
+    }
+
+    /**
+     * Nustato filmo siužetą.
+     *
+     * @param plot filmo siužetas
+     */
+    public void setPlot(String plot) {
+<span class="fc" id="L307">        Plot = plot;</span>
+<span class="fc" id="L308">    }</span>
+
+    /**
+     * Grąžina filmo apdovanojimus.
+     *
+     * @return filmo apdovanojimai
+     */
+    public String getAwards() {
+<span class="fc" id="L316">        return Awards;</span>
+    }
+
+    /**
+     * Nustato filmo apdovanojimus.
+     *
+     * @param awards filmo apdovanojimai
+     */
+    public void setAwards(String awards) {
+<span class="fc" id="L325">        Awards = awards;</span>
+<span class="fc" id="L326">    }</span>
+
+    /**
+     * Grąžina filmo plakato nuorodą.
+     *
+     * @return plakato nuoroda
+     */
+    public String getPoster() {
+<span class="fc" id="L334">        return Poster;</span>
+    }
+
+    /**
+     * Nustato filmo plakato nuorodą.
+     *
+     * @param poster plakato nuoroda
+     */
+    public void setPoster(String poster) {
+<span class="fc" id="L343">        Poster = poster;</span>
+<span class="fc" id="L344">    }</span>
+
+    /**
+     * Grąžina OMDb API atsakymo būseną.
+     *
+     * @return atsakymo būsena
+     */
+    public String getResponse() {
+<span class="fc" id="L352">        return Response;</span>
+    }
+
+    /**
+     * Nustato OMDb API atsakymo būseną.
+     *
+     * @param response atsakymo būsena
+     */
+    public void setResponse(String response) {
+<span class="fc" id="L361">        Response = response;</span>
+<span class="fc" id="L362">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

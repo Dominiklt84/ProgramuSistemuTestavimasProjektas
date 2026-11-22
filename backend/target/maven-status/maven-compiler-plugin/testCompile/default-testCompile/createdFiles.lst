@@ -6,4 +6,5 @@ lt/viko/eif/dalencinovic/lstarkus/tsaviscevas/KinoFilmai/service/MovieViewServic
 lt/viko/eif/dalencinovic/lstarkus/tsaviscevas/KinoFilmai/config/RestClientConfigTest.class
 lt/viko/eif/dalencinovic/lstarkus/tsaviscevas/KinoFilmai/dto/OmdbMovieResponseTest.class
 lt/viko/eif/dalencinovic/lstarkus/tsaviscevas/KinoFilmai/KinoFilmaiApplicationTests.class
+lt/viko/eif/dalencinovic/lstarkus/tsaviscevas/KinoFilmai/service/OmdbServiceTest.class
 MovieStepDefs.class

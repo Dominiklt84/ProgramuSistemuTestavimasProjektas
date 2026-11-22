@@ -1,0 +1,327 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OmdbMovieFactory.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.factory</a> &gt; <span class="el_source">OmdbMovieFactory.java</span></div><h1>OmdbMovieFactory.java</h1><pre class="source lang-java linenums">package lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.factory;
+
+import lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.dto.OmdbMovieResponse;
+import lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.model.*;
+import lt.viko.eif.dalencinovic.lstarkus.tsaviscevas.KinoFilmai.repository.*;
+import org.springframework.stereotype.Component;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Konvertuoja OMDb API atsakymus į objektus.
+ * Užtikrina duomenų transformavimą.
+ */
+@Component
+public class OmdbMovieFactory {
+
+    private final RatedRepository ratedRepository;
+    private final GenreRepository genreRepository;
+    private final ActorRepository actorRepository;
+    private final DirectorRepository directorRepository;
+    private final WriterRepository writerRepository;
+    private final LanguageRepository languageRepository;
+    private final CountryRepository countryRepository;
+
+    /**
+     * Sukuria OMDb filmų objektų factory.
+     * Inicijuoja visas reikalingas saugyklas duomenų paieškai ir išsaugojimui.
+     *
+     * @param ratedRepository    amžiaus reitingų saugykla
+     * @param genreRepository    žanrų saugykla
+     * @param actorRepository    aktorių saugykla
+     * @param directorRepository režisierių saugykla
+     * @param writerRepository   scenaristų saugykla
+     * @param languageRepository kalbų saugykla
+     * @param countryRepository  šalių saugykla
+     */
+    public OmdbMovieFactory(RatedRepository ratedRepository,
+                            GenreRepository genreRepository,
+                            ActorRepository actorRepository,
+                            DirectorRepository directorRepository,
+                            WriterRepository writerRepository,
+                            LanguageRepository languageRepository,
+<span class="fc" id="L44">                            CountryRepository countryRepository) {</span>
+<span class="fc" id="L45">        this.ratedRepository = ratedRepository;</span>
+<span class="fc" id="L46">        this.genreRepository = genreRepository;</span>
+<span class="fc" id="L47">        this.actorRepository = actorRepository;</span>
+<span class="fc" id="L48">        this.directorRepository = directorRepository;</span>
+<span class="fc" id="L49">        this.writerRepository = writerRepository;</span>
+<span class="fc" id="L50">        this.languageRepository = languageRepository;</span>
+<span class="fc" id="L51">        this.countryRepository = countryRepository;</span>
+<span class="fc" id="L52">    }</span>
+
+    /****
+     * Konvertuoja OMDb API atsakymą į Movie objektą.
+     *
+     * @param response OMDb API atsakymo objektas
+     * @return sukurtas Movie objektas arba null, jei atsakymas negaliojantis
+     */
+    public Movie toMovie(OmdbMovieResponse response) {
+
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        if (response == null ||</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">                !&quot;True&quot;.equalsIgnoreCase(response.getResponse())) {</span>
+
+<span class="fc" id="L65">            return null;</span>
+        }
+
+<span class="fc" id="L68">        Movie movie = new Movie();</span>
+
+<span class="fc" id="L70">        movie.setTitle(response.getTitle());</span>
+<span class="fc" id="L71">        movie.setYear(response.getYear());</span>
+<span class="fc" id="L72">        movie.setReleased(response.getReleased());</span>
+<span class="fc" id="L73">        movie.setRuntime(response.getRuntime());</span>
+<span class="fc" id="L74">        movie.setPlot(response.getPlot());</span>
+<span class="fc" id="L75">        movie.setAwards(response.getAwards());</span>
+<span class="fc" id="L76">        movie.setPoster(response.getPoster());</span>
+
+<span class="fc" id="L78">        movie.setRated(resolveRated(response.getRated()));</span>
+<span class="fc" id="L79">        movie.setGenres(resolveGenres(response.getGenre()));</span>
+<span class="fc" id="L80">        movie.setActors(resolveActors(response.getActors()));</span>
+<span class="fc" id="L81">        movie.setDirectors(resolveDirectors(response.getDirector()));</span>
+<span class="fc" id="L82">        movie.setWriters(resolveWriters(response.getWriter()));</span>
+<span class="fc" id="L83">        movie.setLanguages(resolveLanguages(response.getLanguage()));</span>
+<span class="fc" id="L84">        movie.setCountries(resolveCountries(response.getCountry()));</span>
+<span class="fc" id="L85">        movie.setRatings(resolveRatings(response.getRatings(), movie));</span>
+
+<span class="fc" id="L87">        return movie;</span>
+    }
+
+    /**
+     * Suranda arba sukuria filmo amžiaus reitingą.
+     * Jei reitingas nenurodytas arba neprieinamas,
+     * naudojama reikšmė „Unknown“.
+     *
+     * @param ratedTitle amžiaus reitingo pavadinimas
+     * @return rastas arba naujai sukurtas Rated objektas
+     */
+    private Rated resolveRated(String ratedTitle) {
+
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        if (isBlankOrNotAvailable(ratedTitle)) {</span>
+
+<span class="fc" id="L102">            return ratedRepository.findByTitle(&quot;Unknown&quot;)</span>
+<span class="fc" id="L103">                    .orElseGet(() -&gt;</span>
+<span class="fc" id="L104">                            ratedRepository.save(</span>
+                                    new Rated(&quot;Unknown&quot;)
+                            )
+                    );
+        }
+
+<span class="fc" id="L110">        return ratedRepository.findByTitle(ratedTitle)</span>
+<span class="fc" id="L111">                .orElseGet(() -&gt;</span>
+<span class="fc" id="L112">                        ratedRepository.save(</span>
+                                new Rated(ratedTitle)
+                        )
+                );
+    }
+
+    /**
+     * Konvertuoja žanrų tekstinį sąrašą į Genre objektų sąrašą.
+     * Kiekvienas žanras surandamas duomenų bazėje arba sukuriamas,
+     * jei toks įrašas dar neegzistuoja.
+     *
+     * @param genreText žanrų sąrašas tekstiniu formatu
+     * @return žanrų objektų sąrašas
+     */
+    private List&lt;Genre&gt; resolveGenres(String genreText) {
+<span class="fc" id="L127">        List&lt;Genre&gt; genres = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        for (String genreName : splitValues(genreText)) {</span>
+<span class="fc" id="L130">            Genre genre = genreRepository.findByTitle(genreName)</span>
+<span class="fc" id="L131">                    .orElseGet(() -&gt; genreRepository.save(new Genre(genreName)));</span>
+<span class="fc" id="L132">            genres.add(genre);</span>
+<span class="fc" id="L133">        }</span>
+
+<span class="fc" id="L135">        return genres;</span>
+    }
+
+    /**
+     * Konvertuoja aktorių tekstinį sąrašą į Actor objektų sąrašą.
+     * Kiekvienas aktorius surandamas duomenų bazėje pagal vardą ir pavardę
+     * arba sukuriamas, jei toks įrašas dar neegzistuoja.
+     *
+     * @param actorText aktorių sąrašas tekstiniu formatu
+     * @return aktorių objektų sąrašas
+     */
+    private List&lt;Actor&gt; resolveActors(String actorText) {
+<span class="fc" id="L147">        List&lt;Actor&gt; actors = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L149" title="All 2 branches covered.">        for (String actorName : splitValues(actorText)) {</span>
+<span class="fc" id="L150">            String[] nameParts = splitName(actorName);</span>
+
+<span class="fc" id="L152">            Actor actor = actorRepository.findByFirstNameAndLastName(nameParts[0], nameParts[1])</span>
+<span class="fc" id="L153">                    .orElseGet(() -&gt; actorRepository.save(new Actor(nameParts[0], nameParts[1])));</span>
+<span class="fc" id="L154">            actors.add(actor);</span>
+<span class="fc" id="L155">        }</span>
+
+<span class="fc" id="L157">        return actors;</span>
+    }
+
+    /**
+     * Konvertuoja režisierių tekstinį sąrašą į Director objektų sąrašą.
+     * Kiekvienas režisierius surandamas duomenų bazėje pagal vardą ir pavardę
+     * arba sukuriamas, jei toks įrašas dar neegzistuoja.
+     *
+     * @param directorText režisierių sąrašas tekstiniu formatu
+     * @return režisierių objektų sąrašas
+     */
+    private List&lt;Director&gt; resolveDirectors(String directorText) {
+<span class="fc" id="L169">        List&lt;Director&gt; directors = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L171" title="All 2 branches covered.">        for (String directorName : splitValues(directorText)) {</span>
+<span class="fc" id="L172">            String[] nameParts = splitName(directorName);</span>
+
+<span class="fc" id="L174">            Director director = directorRepository.findByFirstNameAndLastName(nameParts[0], nameParts[1])</span>
+<span class="fc" id="L175">                    .orElseGet(() -&gt; directorRepository.save(new Director(nameParts[0], nameParts[1])));</span>
+<span class="fc" id="L176">            directors.add(director);</span>
+<span class="fc" id="L177">        }</span>
+
+<span class="fc" id="L179">        return directors;</span>
+    }
+
+    /**
+     * Konvertuoja scenaristų tekstinį sąrašą į Writer objektų sąrašą.
+     * Kiekvienas scenaristas surandamas duomenų bazėje pagal vardą ir pavardę
+     * arba sukuriamas, jei toks įrašas dar neegzistuoja.
+     *
+     * @param writerText scenaristų sąrašas tekstiniu formatu
+     * @return scenaristų objektų sąrašas
+     */
+    private List&lt;Writer&gt; resolveWriters(String writerText) {
+<span class="fc" id="L191">        List&lt;Writer&gt; writers = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L193" title="All 2 branches covered.">        for (String writerName : splitValues(writerText)) {</span>
+<span class="fc" id="L194">            String[] nameParts = splitName(writerName);</span>
+
+<span class="fc" id="L196">            Writer writer = writerRepository.findByFirstNameAndLastName(nameParts[0], nameParts[1])</span>
+<span class="fc" id="L197">                    .orElseGet(() -&gt; writerRepository.save(new Writer(nameParts[0], nameParts[1])));</span>
+<span class="fc" id="L198">            writers.add(writer);</span>
+<span class="fc" id="L199">        }</span>
+
+<span class="fc" id="L201">        return writers;</span>
+    }
+
+    /**
+     * Konvertuoja kalbų tekstinį sąrašą į Language objektų sąrašą.
+     * Kiekviena kalba surandama duomenų bazėje arba sukuriama,
+     * jei toks įrašas dar neegzistuoja.
+     *
+     * @param languageText kalbų sąrašas tekstiniu formatu
+     * @return kalbų objektų sąrašas
+     */
+    private List&lt;Language&gt; resolveLanguages(String languageText) {
+<span class="fc" id="L213">        List&lt;Language&gt; languages = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L215" title="All 2 branches covered.">        for (String languageName : splitValues(languageText)) {</span>
+<span class="fc" id="L216">            Language language = languageRepository.findByName(languageName)</span>
+<span class="fc" id="L217">                    .orElseGet(() -&gt; languageRepository.save(new Language(languageName)));</span>
+<span class="fc" id="L218">            languages.add(language);</span>
+<span class="fc" id="L219">        }</span>
+
+<span class="fc" id="L221">        return languages;</span>
+    }
+
+    /**
+     * Konvertuoja šalių tekstinį sąrašą į Country objektų sąrašą.
+     * Kiekviena šalis surandama duomenų bazėje arba sukuriama,
+     * jei toks įrašas dar neegzistuoja.
+     *
+     * @param countryText šalių sąrašas tekstiniu formatu
+     * @return šalių objektų sąrašas
+     */
+    private List&lt;Country&gt; resolveCountries(String countryText) {
+<span class="fc" id="L233">        List&lt;Country&gt; countries = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L235" title="All 2 branches covered.">        for (String countryName : splitValues(countryText)) {</span>
+<span class="fc" id="L236">            Country country = countryRepository.findByName(countryName)</span>
+<span class="fc" id="L237">                    .orElseGet(() -&gt; countryRepository.save(new Country(countryName)));</span>
+<span class="fc" id="L238">            countries.add(country);</span>
+<span class="fc" id="L239">        }</span>
+
+<span class="fc" id="L241">        return countries;</span>
+    }
+
+    /**
+     * Konvertuoja OMDb API vertinimų sąrašą į Rating objektų sąrašą.
+     * Kiekvienas vertinimas susiejamas su nurodytu filmu.
+     *
+     * @param ratingResponses OMDb API grąžintas vertinimų sąrašas
+     * @param movie           filmas, kuriam priskiriami vertinimai
+     * @return vertinimų objektų sąrašas
+     */
+    private List&lt;Rating&gt; resolveRatings(List&lt;OmdbMovieResponse.OmdbRatingResponse&gt; ratingResponses,
+                                        Movie movie) {
+<span class="fc" id="L254">        List&lt;Rating&gt; ratings = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L256" title="All 2 branches covered.">        if (ratingResponses == null) {</span>
+<span class="fc" id="L257">            return ratings;</span>
+        }
+
+<span class="fc bfc" id="L260" title="All 2 branches covered.">        for (OmdbMovieResponse.OmdbRatingResponse ratingResponse : ratingResponses) {</span>
+<span class="fc" id="L261">            Rating rating = new Rating();</span>
+<span class="fc" id="L262">            rating.setSource(ratingResponse.getSource());</span>
+<span class="fc" id="L263">            rating.setValue(ratingResponse.getValue());</span>
+<span class="fc" id="L264">            rating.setMovie(movie);</span>
+<span class="fc" id="L265">            ratings.add(rating);</span>
+<span class="fc" id="L266">        }</span>
+
+<span class="fc" id="L268">        return ratings;</span>
+    }
+
+    /**
+     * Suskaido tekstinę reikšmę pagal kablelius ir pašalina
+     * nereikalingus tarpus.
+     *
+     * @param value tekstinė reikšmė, kurioje elementai atskirti kableliais
+     * @return suskaidytų reikšmių sąrašas; jei reikšmė tuščia arba
+     * neprieinama, grąžinamas tuščias sąrašas
+     */
+    private List&lt;String&gt; splitValues(String value) {
+<span class="fc" id="L280">        List&lt;String&gt; values = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L282" title="All 2 branches covered.">        if (isBlankOrNotAvailable(value)) {</span>
+<span class="fc" id="L283">            return values;</span>
+        }
+
+<span class="fc" id="L286">        String[] parts = value.split(&quot;,&quot;);</span>
+
+<span class="fc bfc" id="L288" title="All 2 branches covered.">        for (String part : parts) {</span>
+<span class="fc" id="L289">            String trimmedPart = part.trim();</span>
+
+<span class="fc bfc" id="L291" title="All 2 branches covered.">            if (!trimmedPart.isEmpty()) {</span>
+<span class="fc" id="L292">                values.add(trimmedPart);</span>
+            }
+        }
+
+<span class="fc" id="L296">        return values;</span>
+    }
+
+    /**
+     * Suskaido pilną asmens vardą į vardą ir pavardę.
+     * Jei pavardė nenurodyta, grąžinama tuščia reikšmė.
+     *
+     * @param fullName pilnas asmens vardas
+     * @return masyvas, kuriame pirmas elementas yra vardas,
+     * o antras – pavardė
+     */
+    private String[] splitName(String fullName) {
+<span class="fc" id="L308">        String[] nameParts = fullName.trim().split(&quot; &quot;, 2);</span>
+<span class="fc" id="L309">        String firstName = nameParts[0];</span>
+<span class="fc bfc" id="L310" title="All 2 branches covered.">        String lastName = nameParts.length &gt; 1 ? nameParts[1] : &quot;&quot;;</span>
+
+<span class="fc" id="L312">        return new String[]{firstName, lastName};</span>
+    }
+
+    /**
+     * Patikrina, ar pateikta reikšmė yra tuščia,
+     * null arba žymima kaip neprieinama („N/A“).
+     *
+     * @param value tikrinama tekstinė reikšmė
+     * @return true, jei reikšmė yra null, tuščia arba „N/A“,
+     *         kitu atveju false
+     */
+    private boolean isBlankOrNotAvailable(String value) {
+<span class="fc bfc" id="L324" title="All 6 branches covered.">        return value == null || value.isBlank() || value.equalsIgnoreCase(&quot;N/A&quot;);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
