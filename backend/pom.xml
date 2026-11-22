@@ -65,7 +65,6 @@
             <scope>runtime</scope>
         </dependency>
 
-
         <!-- HATEOAS -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

@@ -192,4 +192,128 @@ class OmdbMovieFactoryTest {
         response.setCountry("USA");
         return response;
     }
+
+    @Test
+    void toMovieReturnsNullWhenResponseIsNull() {
+        assertNull(factory.toMovie(null));
+
+        verifyNoInteractions(ratedRepository, genreRepository, actorRepository,
+                directorRepository, writerRepository, languageRepository, countryRepository);
+    }
+
+    @Test
+    void toMovieReturnsNullWhenOmdbReportsResponseFalse() {
+        OmdbMovieResponse response = new OmdbMovieResponse();
+        response.setResponse("False");
+
+        assertNull(factory.toMovie(response));
+
+        verifyNoInteractions(ratedRepository, genreRepository);
+    }
+
+    @Test
+    void toMovieReturnsNullWhenResponseFieldIsMissing() {
+        OmdbMovieResponse response = new OmdbMovieResponse();
+        response.setTitle("Has title but no response flag");
+
+        assertNull(factory.toMovie(response));
+    }
+
+    @Test
+    void toMovieAcceptsResponseFlagInAnyLetterCase() {
+        OmdbMovieResponse response = minimalResponse("TRUE");
+        when(ratedRepository.findByTitle("Unknown")).thenReturn(Optional.of(new Rated("Unknown")));
+
+        Movie movie = factory.toMovie(response);
+
+        assertNotNull(movie);
+        assertEquals("Minimal", movie.getTitle());
+    }
+
+    @Test
+    void toMovieReusesExistingUnknownRatedWhenRatedIsNotAvailable() {
+        OmdbMovieResponse response = minimalResponse("True");
+        Rated unknown = new Rated("Unknown");
+        when(ratedRepository.findByTitle("Unknown")).thenReturn(Optional.of(unknown));
+
+        Movie movie = factory.toMovie(response);
+
+        assertSame(unknown, movie.getRated());
+        verify(ratedRepository, never()).save(any());
+    }
+
+    @Test
+    void toMovieCreatesNewRatedWhenTitleNotFound() {
+        OmdbMovieResponse response = minimalResponse("True");
+        response.setRated("NC-17");
+        when(ratedRepository.findByTitle("NC-17")).thenReturn(Optional.empty());
+        when(ratedRepository.save(any(Rated.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Movie movie = factory.toMovie(response);
+
+        assertEquals("NC-17", movie.getRated().getTitle());
+        verify(ratedRepository, times(1)).save(any(Rated.class));
+    }
+
+    @Test
+    void toMovieSkipsEmptyElementsInCommaSeparatedList() {
+        OmdbMovieResponse response = minimalResponse("True");
+        response.setGenre("Drama,, ,  Comedy ,");
+        when(ratedRepository.findByTitle("Unknown")).thenReturn(Optional.of(new Rated("Unknown")));
+        when(genreRepository.findByTitle(anyString()))
+                .thenAnswer(invocation -> Optional.of(new Genre(invocation.getArgument(0))));
+
+        Movie movie = factory.toMovie(response);
+
+        assertEquals(List.of("Drama", "Comedy"),
+                movie.getGenres().stream().map(Genre::getTitle).toList());
+        verify(genreRepository, times(2)).findByTitle(anyString());
+    }
+
+    @Test
+    void toMovieKeepsMultiWordSurnameTogether() {
+        OmdbMovieResponse response = minimalResponse("True");
+        response.setActors("  Philip Seymour Hoffman  ");
+        when(ratedRepository.findByTitle("Unknown")).thenReturn(Optional.of(new Rated("Unknown")));
+        when(actorRepository.findByFirstNameAndLastName("Philip", "Seymour Hoffman"))
+                .thenReturn(Optional.of(new Actor("Philip", "Seymour Hoffman")));
+
+        Movie movie = factory.toMovie(response);
+
+        assertEquals(1, movie.getActors().size());
+        assertEquals("Philip", movie.getActors().get(0).getFirstName());
+        assertEquals("Seymour Hoffman", movie.getActors().get(0).getLastName());
+    }
+
+    @Test
+    void toMovieMapsAllRatingsInOrderAndLinksThemToMovie() {
+        OmdbMovieResponse response = minimalResponse("True");
+        response.setRatings(List.of(
+                rating("Internet Movie Database", "8.8/10"),
+                rating("Rotten Tomatoes", "87%"),
+                rating("Metacritic", "74/100")));
+        when(ratedRepository.findByTitle("Unknown")).thenReturn(Optional.of(new Rated("Unknown")));
+
+        Movie movie = factory.toMovie(response);
+
+        assertEquals(3, movie.getRatings().size());
+        assertEquals("Internet Movie Database", movie.getRatings().get(0).getSource());
+        assertEquals("74/100", movie.getRatings().get(2).getValue());
+        movie.getRatings().forEach(rating -> assertSame(movie, rating.getMovie()));
+    }
+
+    private OmdbMovieResponse minimalResponse(String responseFlag) {
+        OmdbMovieResponse response = new OmdbMovieResponse();
+        response.setTitle("Minimal");
+        response.setResponse(responseFlag);
+        response.setRated("N/A");
+        return response;
+    }
+
+    private OmdbMovieResponse.OmdbRatingResponse rating(String source, String value) {
+        OmdbMovieResponse.OmdbRatingResponse rating = new OmdbMovieResponse.OmdbRatingResponse();
+        rating.setSource(source);
+        rating.setValue(value);
+        return rating;
+    }
 }

@@ -82,4 +82,52 @@ class MovieViewServiceTest {
         movie.setId(id);
         return movie;
     }
+
+    @Test
+    void registerViewIncrementsLargeCounterCorrectly() {
+        Movie movie = movie("Dune", 1L);
+        MovieView existing = new MovieView(movie, LocalDate.now(), 999_999);
+        when(movieViewRepository.findByMovieAndViewDate(movie, LocalDate.now()))
+                .thenReturn(Optional.of(existing));
+
+        movieViewService.registerView(movie);
+
+        assertEquals(1_000_000, existing.getViewCount());
+        verify(movieViewRepository).save(existing);
+    }
+
+    @Test
+    void registerViewThrowsWhenExistingCounterIsNull() {
+        Movie movie = movie("Dune", 1L);
+        MovieView broken = new MovieView(movie, LocalDate.now(), null);
+        when(movieViewRepository.findByMovieAndViewDate(movie, LocalDate.now()))
+                .thenReturn(Optional.of(broken));
+
+        assertThrows(NullPointerException.class, () -> movieViewService.registerView(movie));
+
+        verify(movieViewRepository, never()).save(any());
+    }
+
+    @Test
+    void getTopTodayMoviesReturnsEmptyListWhenNoViewsExist() {
+        when(movieViewRepository.findTopToday()).thenReturn(List.of());
+
+        List<Movie> result = movieViewService.getTopTodayMovies();
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void getTopMonthMoviesKeepsPopularityOrderAndRemovesDuplicates() {
+        Movie matrix = movie("Matrix", 2L);
+        Movie dune = movie("Dune", 1L);
+        when(movieViewRepository.findTopThisMonth()).thenReturn(List.of(
+                new MovieView(matrix, LocalDate.now(), 30),
+                new MovieView(dune, LocalDate.now(), 20),
+                new MovieView(matrix, LocalDate.now().minusDays(1), 10)
+        ));
+
+        assertEquals(List.of(matrix, dune), movieViewService.getTopMonthMovies());
+    }
 }

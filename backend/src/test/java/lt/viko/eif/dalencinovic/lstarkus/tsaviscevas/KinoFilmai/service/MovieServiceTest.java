@@ -210,4 +210,84 @@ class MovieServiceTest {
         movie.setTitle(title);
         return movie;
     }
+
+    @Test
+    void searchMoviesReturnsEmptyListWhenNothingMatches() {
+        when(movieRepository.findByTitleIgnoreCase("zzz")).thenReturn(List.of());
+
+        assertTrue(movieService.searchMovies("zzz").isEmpty());
+    }
+
+    @Test
+    void getMovieByIdReturnsEmptyForMaximumLongId() {
+        when(movieRepository.findById(Long.MAX_VALUE)).thenReturn(Optional.empty());
+
+        assertTrue(movieService.getMovieById(Long.MAX_VALUE).isEmpty());
+
+        verifyNoInteractions(movieViewService);
+    }
+
+    @Test
+    void deleteMovieDoesNotCallDeleteWhenMovieMissing() {
+        when(movieRepository.findById(0L)).thenReturn(Optional.empty());
+
+        assertThrows(RuntimeException.class, () -> movieService.deleteMovie(0L));
+
+        verify(movieRepository, never()).delete(any());
+    }
+
+    @Test
+    void saveMoviePropagatesRepositoryException() {
+        Movie movie = new Movie();
+        when(movieRepository.save(movie))
+                .thenThrow(new IllegalStateException("Title must not be null"));
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> movieService.saveMovie(movie));
+
+        assertEquals("Title must not be null", exception.getMessage());
+    }
+
+    @Test
+    void getOrFetchMovieReturnsFirstWhenSeveralMoviesShareTitle() {
+        Movie first = movieWithTitle("Dune", 1L);
+        Movie second = movieWithTitle("Dune", 2L);
+        when(movieRepository.findByTitleIgnoreCase("dune")).thenReturn(List.of(first, second));
+
+        Movie result = movieService.getOrFetchMovie("dune");
+
+        assertSame(first, result);
+        verifyNoInteractions(omdbService, omdbMovieFactory);
+    }
+
+    @Test
+    void getOrFetchMovieReturnsNullWhenOmdbReturnsNothing() {
+        when(movieRepository.findByTitleIgnoreCase("ghost")).thenReturn(List.of());
+        when(omdbService.searchMovieByTitle("ghost")).thenReturn(null);
+
+        assertNull(movieService.getOrFetchMovie("ghost"));
+
+        verify(omdbMovieFactory).toMovie(null);
+        verify(movieRepository, never()).save(any());
+    }
+
+    @Test
+    void getOrFetchMoviePropagatesOmdbFailureAndSavesNothing() {
+        when(movieRepository.findByTitleIgnoreCase("matrix")).thenReturn(List.of());
+        when(omdbService.searchMovieByTitle("matrix"))
+                .thenThrow(new IllegalStateException("OMDb unavailable"));
+
+        assertThrows(IllegalStateException.class,
+                () -> movieService.getOrFetchMovie("matrix"));
+
+        verifyNoInteractions(omdbMovieFactory);
+        verify(movieRepository, never()).save(any());
+    }
+
+    private Movie movieWithTitle(String title, Long id) {
+        Movie movie = new Movie();
+        movie.setId(id);
+        movie.setTitle(title);
+        return movie;
+    }
 }

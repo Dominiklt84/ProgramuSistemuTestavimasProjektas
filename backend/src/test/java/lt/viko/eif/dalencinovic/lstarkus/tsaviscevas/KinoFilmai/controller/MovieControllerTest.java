@@ -242,4 +242,61 @@ class MovieControllerTest {
         movie.setTitle(title);
         return movie;
     }
+
+    @Test
+    void getAllMoviesReturnsNotFoundWhenNoMoviesExist() {
+        when(movieService.getAllMovies()).thenReturn(List.of());
+
+        ResponseEntity<CollectionModel<EntityModel<Movie>>> response = controller.getAllMovies();
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        assertNull(response.getBody());
+    }
+
+    @Test
+    void searchMoviesReturnsNotFoundWhenNothingMatches() {
+        when(movieService.searchMovies("zzz")).thenReturn(List.of());
+
+        ResponseEntity<CollectionModel<EntityModel<Movie>>> response = controller.searchMovies("zzz");
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        assertNull(response.getBody());
+    }
+
+    @Test
+    void updateMovieKeepsAllFieldsWhenUpdateContainsOnlyNulls() {
+        Movie existing = movie("Original", 3L);
+        existing.setYear("2001");
+        existing.setPlot("Original plot");
+        when(movieService.getMovieById(3L)).thenReturn(Optional.of(existing));
+        when(movieService.saveMovie(existing)).thenReturn(existing);
+
+        ResponseEntity<EntityModel<Movie>> response = controller.updateMovie(3L, new Movie());
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals("Original", existing.getTitle());
+        assertEquals("2001", existing.getYear());
+        assertEquals("Original plot", existing.getPlot());
+    }
+
+    @Test
+    void createMovieSetsLocationHeaderPointingToNewMovie() {
+        Movie saved = movie("Arrival", 8L);
+        when(movieService.saveMovie(any(Movie.class))).thenReturn(saved);
+
+        ResponseEntity<EntityModel<Movie>> response = controller.createMovie(new Movie());
+
+        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        assertNotNull(response.getHeaders().getLocation());
+        assertTrue(response.getHeaders().getLocation().toString().endsWith("/api/movies/8"));
+    }
+
+    @Test
+    void deleteMoviePropagatesExceptionWhenServiceFails() {
+        Movie existing = movie("Race", 4L);
+        when(movieService.getMovieById(4L)).thenReturn(Optional.of(existing));
+        doThrow(new RuntimeException("Movie not found")).when(movieService).deleteMovie(4L);
+
+        assertThrows(RuntimeException.class, () -> controller.deleteMovie(4L));
+    }
 }
