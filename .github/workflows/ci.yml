@@ -72,7 +72,7 @@ jobs:
           passed = tests - failures - errors - skipped
 
           with open("/tmp/test_summary.md", "w") as f:
-              f.write("Test results\n\n")
+              f.write("Test results:\n\n")
               f.write(f"| Result | Count |\n")
               f.write(f"|---|---:|\n")
               f.write(f"| Passed | {passed} |\n")
@@ -82,9 +82,9 @@ jobs:
               f.write(f"| **Total** | **{tests}** |\n\n")
 
               if failures == 0 and errors == 0:
-                  f.write("All tests passed\n")
+                  f.write("All tests passed!\n")
               else:
-                  f.write("Some tests failed\n")
+                  f.write("Some tests failed!\n")
           PY
 
           cat /tmp/test_summary.md >> "$GITHUB_STEP_SUMMARY"
@@ -101,7 +101,7 @@ jobs:
 
           if not os.path.exists(csv_file):
               with open("/tmp/coverage_summary.md", "w") as f:
-                  f.write(" JaCoCo Code Coverage\n\n")
+                  f.write(" JaCoCo Code Coverage:\n\n")
                   f.write(" Coverage report was not generated.\n")
               exit()
 
@@ -135,9 +135,9 @@ jobs:
               f.write("| Minimum required | **80%** |\n\n")
 
               if coverage >= 80:
-                  f.write("Coverage requirement passed\n")
+                  f.write("Coverage requirement passed!\n")
               else:
-                  f.write("Coverage requirement failed\n")
+                  f.write("Coverage requirement failed!\n")
           PY
 
           cat /tmp/coverage_summary.md >> "$GITHUB_STEP_SUMMARY"
