@@ -51,10 +51,109 @@ jobs:
           chmod +x ./mvnw
           ./mvnw -B clean verify
 
+      - name: Test results summary
+        if: always()
+        working-directory: backend
+        run: |
+          python3 - <<'PY'
+          import glob
+          import xml.etree.ElementTree as ET
+
+          tests = failures = errors = skipped = 0
+
+          for file in glob.glob("target/surefire-reports/TEST-*.xml"):
+              root = ET.parse(file).getroot()
+
+              tests += int(root.attrib.get("tests", 0))
+              failures += int(root.attrib.get("failures", 0))
+              errors += int(root.attrib.get("errors", 0))
+              skipped += int(root.attrib.get("skipped", 0))
+
+          passed = tests - failures - errors - skipped
+
+          with open("/tmp/test_summary.md", "w") as f:
+              f.write("Test results\n\n")
+              f.write(f"| Result | Count |\n")
+              f.write(f"|---|---:|\n")
+              f.write(f"| Passed | {passed} |\n")
+              f.write(f"| Failed | {failures} |\n")
+              f.write(f"| Errors | {errors} |\n")
+              f.write(f"| Skipped | {skipped} |\n")
+              f.write(f"| **Total** | **{tests}** |\n\n")
+
+              if failures == 0 and errors == 0:
+                  f.write("All tests passed\n")
+              else:
+                  f.write("Some tests failed\n")
+          PY
+
+          cat /tmp/test_summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Coverage summary
+        if: always()
+        working-directory: backend
+        run: |
+          python3 - <<'PY'
+          import csv
+          import os
+
+          csv_file = "target/site/jacoco/jacoco.csv"
+
+          if not os.path.exists(csv_file):
+              with open("/tmp/coverage_summary.md", "w") as f:
+                  f.write(" JaCoCo Code Coverage\n\n")
+                  f.write(" Coverage report was not generated.\n")
+              exit()
+
+          total_missed = 0
+          total_covered = 0
+
+          with open(csv_file, newline="") as f:
+              reader = csv.DictReader(f)
+
+              for row in reader:
+                  missed = int(row["LINE_MISSED"])
+                  covered = int(row["LINE_COVERED"])
+
+                  total_missed += missed
+                  total_covered += covered
+
+          total = total_missed + total_covered
+
+          if total > 0:
+              coverage = (total_covered / total) * 100
+          else:
+              coverage = 0
+
+          with open("/tmp/coverage_summary.md", "w") as f:
+              f.write("JaCoCo Code Coverage\n\n")
+              f.write("| Metric | Result |\n")
+              f.write("|---|---:|\n")
+              f.write(f"| Lines covered | {total_covered} |\n")
+              f.write(f"| Lines missed | {total_missed} |\n")
+              f.write(f"| **Line coverage** | **{coverage:.2f}%** |\n")
+              f.write("| Minimum required | **80%** |\n\n")
+
+              if coverage >= 80:
+                  f.write("Coverage requirement passed\n")
+              else:
+                  f.write("Coverage requirement failed\n")
+          PY
+
+          cat /tmp/coverage_summary.md >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload JaCoCo report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: jacoco-coverage-report
           path: backend/target/site/jacoco/
+          if-no-files-found: warn
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: backend/target/surefire-reports/
           if-no-files-found: warn
