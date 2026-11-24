@@ -126,7 +126,7 @@ jobs:
               coverage = 0
 
           with open("/tmp/coverage_summary.md", "w") as f:
-              f.write("JaCoCo Code Coverage\n\n")
+              f.write("JaCoCo Code Coverage:\n\n")
               f.write("| Metric | Result |\n")
               f.write("|---|---:|\n")
               f.write(f"| Lines covered | {total_covered} |\n")
