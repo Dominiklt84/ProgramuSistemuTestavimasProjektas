@@ -245,7 +245,7 @@ class MovieServiceTest {
         IllegalStateException exception = assertThrows(IllegalStateException.class,
                 () -> movieService.saveMovie(movie));
 
-        assertEquals("Title must not be nul", exception.getMessage());
+        assertEquals("Title must not be null", exception.getMessage());
     }
 
     @Test
