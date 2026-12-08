@@ -46,7 +46,7 @@ public class MovieStepDefs {
           "runtime": "120 min",
           "plot": "Test plot",
           "rated": {
-            "id": 2
+            "id": 1
           }
         }
         """.formatted(title);
@@ -199,7 +199,7 @@ public class MovieStepDefs {
                   "runtime": "120 min",
                   "plot": "Test plot",
                   "rated": {
-                    "id": 2
+                    "id": 1
                   }
                 }
         """.formatted(title);

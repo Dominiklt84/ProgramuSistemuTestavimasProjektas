@@ -1,4 +1,4 @@
-name: Java CI - Tests and Coverage
+name: Java CI - Tests, Coverage and Cucumber
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   test:
-    name: Run tests with MySQL
+    name: Run tests and Cucumber with MySQL
     runs-on: ubuntu-latest
 
     services:
@@ -31,9 +31,10 @@ jobs:
         working-directory: backend
 
     env:
-      SPRING_DATASOURCE_URL: 'jdbc:mysql://127.0.0.1:3306/saityno_paslaugos_filmai?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true'
+      SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/saityno_paslaugos_filmai?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: root
+      SERVER_PORT: 8099
 
     steps:
       - name: Checkout repository
@@ -46,10 +47,85 @@ jobs:
           java-version: '25'
           cache: maven
 
-      - name: Run tests and generate coverage
+      - name: Run unit tests and check coverage
         run: |
           chmod +x ./mvnw
           ./mvnw -B clean verify
+
+      - name: Prepare MySQL data for Cucumber
+        run: |
+          mysql -h 127.0.0.1 -P 3306 -u root -proot saityno_paslaugos_filmai \
+            -e "INSERT IGNORE INTO rated (rated_id, title) VALUES (1, 'G'), (2, 'PG');"
+
+      - name: Start application for Cucumber
+        run: |
+          nohup ./mvnw -B spring-boot:run > /tmp/kinofilmai.log 2>&1 &
+          for i in {1..60}; do
+            if curl --silent --fail http://127.0.0.1:8099/v3/api-docs > /dev/null; then
+              echo "Application is ready."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Application did not start. Log:"
+          cat /tmp/kinofilmai.log
+          exit 1
+
+      - name: Run all Cucumber scenarios
+        run: |
+          ./mvnw -B test \
+            "-Dsurefire.includeJUnit5Engines=cucumber" \
+            "-Dsurefire.failIfNoSpecifiedTests=false" \
+            "-Dcucumber.features=src/test/resources/lt/viko/eif/dalencinovic/lstarkus/tsaviscevas/KinoFilmai" \
+            "-Dcucumber.plugin=pretty,json:target/cucumber-report.json"
+
+      - name: Check Cucumber scenario results
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+
+          report = "target/cucumber-report.json"
+
+          if not os.path.exists(report):
+              print("Cucumber report was not created.")
+              sys.exit(1)
+
+          with open(report, encoding="utf-8") as file:
+              features = json.load(file)
+
+          scenarios = []
+          for feature in features:
+              for element in feature.get("elements", []):
+                  if element.get("type") in ("scenario", "scenario_outline"):
+                      scenarios.append(element)
+
+          if not scenarios:
+              print("No Cucumber scenarios were found.")
+              sys.exit(1)
+
+          failed = []
+          for scenario in scenarios:
+              bad_steps = [
+                  step for step in scenario.get("steps", [])
+                  if step.get("result", {}).get("status") not in ("passed", "skipped")
+              ]
+              if bad_steps:
+                  failed.append(scenario.get("name", "Unnamed scenario"))
+
+          print(f"Cucumber scenarios found: {len(scenarios)}")
+          print(f"Failed scenarios: {len(failed)}")
+
+          if failed:
+              print("Failed scenarios:")
+              for name in failed:
+                  print(f"- {name}")
+              sys.exit(1)
+
+          print("All Cucumber scenarios passed.")
+          PY
 
       - name: Upload JaCoCo report
         if: always()
@@ -57,4 +133,12 @@ jobs:
         with:
           name: jacoco-coverage-report
           path: backend/target/site/jacoco/
+          if-no-files-found: warn
+
+      - name: Upload Cucumber report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cucumber-report
+          path: backend/target/cucumber-report.json
           if-no-files-found: warn
