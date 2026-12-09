@@ -8,7 +8,7 @@ Sistemą sudaro React naudotojo sąsaja, Spring Boot REST API ir MySQL duomenų 
 
 ## Komandos nariai ir atsakomybės
 
-- **Dominik Alenčinovič** – vienetų testai su JUnit 5 ir Mockito.
+- **Dominik Alencinovič** – vienetų testai su JUnit 5 ir Mockito.
 - **Modestas Blackus** – REST API patikra su Postman; kolekcija su 14 užklausų ir 25 patikrinimais.
 - **Titas P. Saviščevas** – README.md ir QUALITY_STRATEGY.md dokumentacija, pristatymo skaidrės, GitHub Actions vykdymo ir JaCoCo ataskaitos rezultatų peržiūra.
 
