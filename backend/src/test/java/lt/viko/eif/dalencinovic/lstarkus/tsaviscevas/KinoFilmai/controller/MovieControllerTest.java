@@ -105,7 +105,7 @@ class MovieControllerTest {
 
         Movie update = new Movie();
         update.setTitle("New");
-        update.setPlot("New plo");
+        update.setPlot("New plot");
 
         when(movieService.getMovieById(3L)).thenReturn(Optional.of(existing));
         when(movieService.saveMovie(existing)).thenReturn(existing);
