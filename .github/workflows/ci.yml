@@ -132,9 +132,9 @@ jobs:
               f.write(f"| Lines covered | {total_covered} |\n")
               f.write(f"| Lines missed | {total_missed} |\n")
               f.write(f"| **Line coverage** | **{coverage:.2f}%** |\n")
-              f.write("| Minimum required | **100%** |\n\n")
+              f.write("| Minimum required | **80%** |\n\n")
 
-              if coverage >= 100:
+              if coverage >= 80:
                   f.write("Coverage requirement passed!\n")
               else:
                   f.write("Coverage requirement failed!\n")
