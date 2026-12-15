@@ -107,7 +107,7 @@ class MovieServiceTest {
 
     @Test
     void searchMoviesDelegatesToRepository() {
-        Movie movie = movie("Interstellar", 2L);
+        Movie movie = movie("Interstella", 2L);
 
         when(movieRepository.findByTitleIgnoreCase("interstellar"))
                 .thenReturn(List.of(movie));
